@@ -75,40 +75,51 @@
     methods: {
       queryTypes() {
         axios.get("/shop-type/list")
-          .then(({data}) => {
-            this.types = data;
+          .then((response) => {
+            let data = response.data;
+            if (data.success) {
+              this.types = data.data;
+            }
           })
           .catch(err => {
-            this.$message.error(err)
+            this.$message.error("获取类型失败")
           })
       },
       queryHotBlogsScroll() {
         axios.get("/blog/hot?current=" + this.current)
-          .then(({data}) => {
-            data.forEach(b => b.img = b.images.split(",")[0]);
-            this.blogs = this.blogs.concat(data);
+          .then((response) => {
+            let data = response.data;
+            if (data.success) {
+              data.data.forEach(b => b.img = b.images.split(",")[0]);
+              this.blogs = this.blogs.concat(data.data);
+            }
           })
           .catch(err => {
-            this.$message.error(err)
+            this.$message.error("获取博客失败")
           })
       },
       addLike(b) {
         axios.put("/blog/like/" +b.id)
-          .then(({data}) => {
-            this.queryBlogById(b)
+          .then((response) => {
+            let data = response.data;
+            if (data.success) {
+              this.queryBlogById(b)
+            }
           })
           .catch(err => {
-            this.$message.error(err)
+            this.$message.error("点赞失败")
           })
       },
       queryBlogById(b) {
         axios.get("/blog/" + b.id)
-          .then(({data}) => {
-            b.liked = data.liked;
-            b.isLike = data.isLike;
+          .then((response) => {
+            let data = response.data;
+            if (data.success) {
+              b.liked = data.data.liked;
+              b.isLike = data.data.isLike;
+            }
           })
           .catch(() => {
-            this.$message.error
             b.liked ++;
           })
       },

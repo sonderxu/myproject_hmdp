@@ -166,18 +166,28 @@
       },
       queryShopById(shopId) {
         axios.get("/shop/" + shopId)
-        .then(({data}) => {
-          data.images = data.images.split(",")
-          this.shop = data
+        .then((response) => {
+          let data = response.data;
+          if (data.success) {
+            data.data.images = data.data.images.split(",")
+            this.shop = data.data
+          }
         })
-        .catch(this.$message.error)
+        .catch(err => {
+          this.$message.error("获取店铺信息失败")
+        })
       },
       queryVoucher(shopId) {
         axios.get("/voucher/list/" + shopId)
-        .then(({data}) => {
-          this.vouchers = data;
+        .then((response) => {
+          let data = response.data;
+          if (data.success) {
+            this.vouchers = data.data;
+          }
         })
-        .catch(this.$message.error)
+        .catch(err => {
+          this.$message.error("获取优惠券信息失败")
+        })
       },
       formatTime(v){
         let b = new Date(v.beginTime);
@@ -221,11 +231,17 @@
         let id = v.id;
         // 秒杀抢购
         axios.post("/voucher-order/seckill/" + id)
-        .then(({data}) => {
-          // 抢购成功，这里输出订单id，支付功能TODO
-          this.$message.success("抢购成功，订单id：" + data)
+        .then((response) => {
+          let data = response.data;
+          if (data.success) {
+            this.$message.success("抢购成功，订单id：" + data.data)
+          } else {
+            this.$message.error(data.errorMsg)
+          }
         })
-        .catch(this.$message.error)
+        .catch(err => {
+          this.$message.error("服务器异常")
+        })
       }
     }
   })
